@@ -1,0 +1,6 @@
+{
+  "name": "AKZ Cloud Kitchens",
+  "description": "Centralized Tamil Nadu cloud kitchen ERP, homemaker kitchen operations, and bilingual Tamil/English food ordering platform powered by Google Cloud, Firebase, and Google Maps.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

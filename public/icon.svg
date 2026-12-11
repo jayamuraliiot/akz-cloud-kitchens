@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="104" fill="#14532D"/>
+  <rect x="36" y="36" width="440" height="440" rx="76" stroke="#FAF9F6" stroke-opacity="0.22" stroke-width="6"/>
+  <path d="M160 328C160 250 206 206 256 176C306 206 352 250 352 328H160Z" fill="#FAF9F6"/>
+  <path d="M256 176V328" stroke="#14532D" stroke-width="10" stroke-linecap="round"/>
+  <path d="M256 226L298 260" stroke="#14532D" stroke-width="8" stroke-linecap="round"/>
+  <path d="M256 266L212 296" stroke="#14532D" stroke-width="8" stroke-linecap="round"/>
+  <rect x="136" y="348" width="240" height="22" rx="11" fill="#F59E0B"/>
+  <text x="256" y="138" text-anchor="middle" fill="#FAF9F6" font-family="Georgia, serif" font-size="60" font-weight="700" letter-spacing="6">AKZ</text>
+</svg>

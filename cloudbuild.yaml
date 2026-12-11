@@ -1,0 +1,43 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      [
+        'build',
+        '-t',
+        '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/akz-cloud-kitchens:$COMMIT_SHA',
+        '.',
+      ]
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      [
+        'push',
+        '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/akz-cloud-kitchens:$COMMIT_SHA',
+      ]
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      [
+        'run',
+        'deploy',
+        'akz-cloud-kitchens',
+        '--image',
+        '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/akz-cloud-kitchens:$COMMIT_SHA',
+        '--region',
+        '${_REGION}',
+        '--platform',
+        'managed',
+        '--port',
+        '3000',
+        '--allow-unauthenticated',
+        '--set-secrets',
+        'RAZORPAY_KEY_ID=RAZORPAY_KEY_ID:latest,RAZORPAY_KEY_SECRET=RAZORPAY_KEY_SECRET:latest,RAZORPAY_WEBHOOK_SECRET=RAZORPAY_WEBHOOK_SECRET:latest',
+      ]
+
+substitutions:
+  _REGION: asia-south1
+  _REPO: akz-kitchens
+
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/akz-cloud-kitchens:$COMMIT_SHA'

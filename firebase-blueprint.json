@@ -1,0 +1,537 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "AKZ Cloud Kitchens user profile with server-enforced RBAC role and Tamil/English language preference.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "username": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["super_admin", "kitchen_manager", "chef", "customer", "delivery_staff"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ta"] },
+        "kitchenId": { "type": "string", "maxLength": 128 },
+        "wishlist": { "type": "array", "description": "Up to 50 saved food item IDs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "CustomerAddress": {
+      "title": "CustomerAddress",
+      "description": "Saved delivery address with GPS coordinates for a customer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 40 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "addressLine": { "type": "string", "maxLength": 300 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "pincode": { "type": "string", "maxLength": 12 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "recipientName", "phone", "addressLine", "pincode", "lat", "lng", "isDefault", "createdAt"]
+    },
+    "Kitchen": {
+      "title": "Kitchen",
+      "description": "AKZ centralized cloud kitchen branch configuration and delivery radius.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "nameTa": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "serviceableRadiusKm": { "type": "number" },
+        "baseDeliveryFee": { "type": "number" },
+        "perKmFee": { "type": "number" },
+        "freeDeliveryAbove": { "type": "number" },
+        "isOpen": { "type": "boolean" },
+        "openHours": { "type": "string", "maxLength": 80 },
+        "pickupSlots": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameTa", "address", "city", "lat", "lng", "serviceableRadiusKm", "baseDeliveryFee", "perKmFee", "isOpen"]
+    },
+    "FoodCategory": {
+      "title": "FoodCategory",
+      "description": "Bilingual food menu category.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "maxLength": 80 },
+        "nameTa": { "type": "string", "maxLength": 120 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["nameEn", "nameTa", "sortOrder", "active"]
+    },
+    "FoodItem": {
+      "title": "FoodItem",
+      "description": "Bilingual dish with variants, add-ons, homemaker recipe instructions, and linked inventory ingredients.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "nameTa": { "type": "string", "maxLength": 160 },
+        "descEn": { "type": "string", "maxLength": 500 },
+        "descTa": { "type": "string", "maxLength": 600 },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 250000 },
+        "isVeg": { "type": "boolean" },
+        "spiceLevel": { "type": "string", "enum": ["mild", "medium", "spicy"] },
+        "prepTimeMins": { "type": "number" },
+        "available": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "dailyQuantity": { "type": "number" },
+        "portionLabel": { "type": "string", "maxLength": 80 },
+        "orderTiming": { "type": "string", "maxLength": 100 },
+        "chefId": { "type": "string", "maxLength": 128 },
+        "chefName": { "type": "string", "maxLength": 120 },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "rejected"] },
+        "approvedBy": { "type": "string", "maxLength": 120 },
+        "variants": { "type": "array" },
+        "addons": { "type": "array" },
+        "recipeStepsEn": { "type": "array" },
+        "recipeStepsTa": { "type": "array" },
+        "recipeIngredients": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "nameEn", "nameTa", "descEn", "descTa", "price", "isVeg", "spiceLevel", "prepTimeMins", "available"]
+    },
+    "Chef": {
+      "title": "Chef",
+      "description": "Public profile and kitchen coordinates of an AKZ chef available within 12km customer delivery radius.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "nameTa": { "type": "string", "maxLength": 160 },
+        "specialtyEn": { "type": "string", "maxLength": 180 },
+        "specialtyTa": { "type": "string", "maxLength": 220 },
+        "bioEn": { "type": "string", "maxLength": 500 },
+        "bioTa": { "type": "string", "maxLength": 600 },
+        "kitchenArea": { "type": "string", "maxLength": 160 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "openTiming": { "type": "string", "maxLength": 80 },
+        "fssaiNumber": { "type": "string", "maxLength": 30 },
+        "ratingAvg": { "type": "number" },
+        "experienceYears": { "type": "number" },
+        "available": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 250000 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameTa", "specialtyEn", "specialtyTa", "bioEn", "bioTa", "kitchenArea", "lat", "lng", "openTiming", "fssaiNumber", "ratingAvg", "experienceYears", "available", "updatedAt"]
+    },
+    "DeliveryPartner": {
+      "title": "DeliveryPartner",
+      "description": "Registered delivery partner profile shared between Delivery Partner Console, Chef Console, and Admin Console.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "vehicleType": { "type": "string", "enum": ["bike", "scooter", "ev_scooter", "cycle"] },
+        "vehicleNumber": { "type": "string", "maxLength": 40 },
+        "isAvailable": { "type": "boolean" },
+        "currentLat": { "type": "number" },
+        "currentLng": { "type": "number" },
+        "activeOrderId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "phone", "vehicleType", "vehicleNumber", "isAvailable", "updatedAt"]
+    },
+    "MenuChangeRequest": {
+      "title": "MenuChangeRequest",
+      "description": "Chef-submitted proposal for picture, menu, rate, quantity, or timing changes requiring Admin approval before customer publication.",
+      "type": "object",
+      "properties": {
+        "actionType": { "type": "string", "enum": ["create", "update"] },
+        "targetItemId": { "type": "string", "maxLength": 128 },
+        "chefId": { "type": "string", "maxLength": 128 },
+        "chefName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "proposedData": { "type": "object" },
+        "chefNote": { "type": "string", "maxLength": 400 },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionType", "chefId", "chefName", "status", "proposedData", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with full cloud-kitchen lifecycle, payment verification, delivery/pickup routing, live GPS tracking, and audit history.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 24 },
+        "kitchenId": { "type": "string", "maxLength": 128 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "pickupSlot": { "type": "string", "maxLength": 80 },
+        "addressSnapshot": { "type": "object" },
+        "distanceKm": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["razorpay", "cod"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "razorpayOrderId": { "type": "string", "maxLength": 120 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": ["placed", "confirmed", "assigned", "preparing", "quality_check", "packed", "ready", "out_for_delivery", "delivered", "collected", "completed", "cancelled"]
+        },
+        "assignedChefId": { "type": "string", "maxLength": 128 },
+        "assignedChefName": { "type": "string", "maxLength": 120 },
+        "assignedDeliveryId": { "type": "string", "maxLength": 128 },
+        "assignedDeliveryName": { "type": "string", "maxLength": 120 },
+        "assignedDeliveryPhone": { "type": "string", "maxLength": 24 },
+        "assignedDeliveryVehicle": { "type": "string", "maxLength": 40 },
+        "liveTracking": { "type": "object" },
+        "partnerChannel": { "type": "string", "enum": ["direct", "swiggy", "zomato"] },
+        "specialInstructions": { "type": "string", "maxLength": 400 },
+        "qualityChecked": { "type": "boolean" },
+        "packingVerified": { "type": "boolean" },
+        "inventoryDeducted": { "type": "boolean" },
+        "refundReason": { "type": "string", "maxLength": 300 },
+        "statusHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerId", "customerName", "customerPhone", "kitchenId", "fulfillmentType", "items", "subtotal", "gstAmount", "discountAmount", "deliveryFee", "totalAmount", "paymentMethod", "paymentStatus", "status", "inventoryDeducted", "createdAt", "updatedAt"]
+    },
+    "Ingredient": {
+      "title": "Ingredient",
+      "description": "Central kitchen raw material stock item with reorder threshold, supplier, and expiry tracking.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "nameTa": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["rice", "vegetables", "fruits", "oil", "spices", "meat", "dairy", "packaging", "other"] },
+        "unit": { "type": "string", "enum": ["kg", "g", "L", "ml", "pcs", "pack"] },
+        "currentStock": { "type": "number" },
+        "reorderLevel": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameTa", "category", "unit", "currentStock", "reorderLevel", "unitCost", "updatedAt"]
+    },
+    "InventoryTransaction": {
+      "title": "InventoryTransaction",
+      "description": "Immutable inventory movement log (stock entry, order deduction, adjustment, wastage).",
+      "type": "object",
+      "properties": {
+        "ingredientId": { "type": "string", "maxLength": 128 },
+        "ingredientName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["stock_in", "order_deduction", "adjustment", "wastage"] },
+        "quantityDelta": { "type": "number" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "performedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ingredientId", "ingredientName", "type", "quantityDelta", "performedBy", "createdAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Ingredient vendor record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "gstNumber": { "type": "string", "maxLength": 30 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contactPerson", "phone", "category", "active", "createdAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Procurement order raised to an ingredient supplier.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "ordered", "received", "cancelled"] },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "supplierName", "items", "totalAmount", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operational expense entry for kitchen accounting & P&L.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 20 },
+        "paymentMode": { "type": "string", "enum": ["upi", "bank_transfer", "cash", "card"] },
+        "recordedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "description", "amount", "date", "paymentMode", "recordedBy", "createdAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Customer promotional coupon rule.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "discountType": { "type": "string", "enum": ["percent", "flat"] },
+        "discountValue": { "type": "number" },
+        "minOrderValue": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "validUntil": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["code", "discountType", "discountValue", "minOrderValue", "maxDiscount", "active"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Detailed customer star rating and feedback for a dish or AKZ kitchen experience.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "itemName": { "type": "string", "maxLength": 120 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "tasteRating": { "type": "number" },
+        "packingRating": { "type": "number" },
+        "deliveryRating": { "type": "number" },
+        "title": { "type": "string", "maxLength": 120 },
+        "comment": { "type": "string", "maxLength": 500 },
+        "verifiedOrder": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "itemId", "customerId", "customerName", "rating", "comment", "createdAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily kitchen employee attendance record.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "maxLength": 128 },
+        "staffName": { "type": "string", "maxLength": 120 },
+        "staffRole": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 20 },
+        "checkInTime": { "type": "string", "maxLength": 40 },
+        "checkOutTime": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["present", "checked_out", "absent"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "staffName", "staffRole", "date", "checkInTime", "status", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Bilingual kitchen notice broadcast to chefs and staff.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "maxLength": 140 },
+        "titleTa": { "type": "string", "maxLength": 180 },
+        "bodyEn": { "type": "string", "maxLength": 600 },
+        "bodyTa": { "type": "string", "maxLength": 700 },
+        "priority": { "type": "string", "enum": ["normal", "urgent"] },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "titleTa", "bodyEn", "bodyTa", "priority", "createdBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app and FCM notification log entry.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "titleEn": { "type": "string", "maxLength": 140 },
+        "titleTa": { "type": "string", "maxLength": 180 },
+        "bodyEn": { "type": "string", "maxLength": 400 },
+        "bodyTa": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["order", "inventory", "payment", "support", "kitchen"] },
+        "read": { "type": "boolean" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "titleEn", "titleTa", "bodyEn", "bodyTa", "type", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer complaint and support inquiry.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "actorRole", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global GST, FSSAI, Swiggy/Zomato partnerships, inventory deduction policy, and payment configuration.",
+      "type": "object",
+      "properties": {
+        "gstPercent": { "type": "number" },
+        "inventoryAutoDeduct": { "type": "boolean" },
+        "codEnabled": { "type": "boolean" },
+        "onlinePaymentEnabled": { "type": "boolean" },
+        "businessName": { "type": "string", "maxLength": 120 },
+        "gstin": { "type": "string", "maxLength": 30 },
+        "fssaiNumber": { "type": "string", "maxLength": 30 },
+        "supportPhone": { "type": "string", "maxLength": 24 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "swiggyEnabled": { "type": "boolean" },
+        "swiggyPartnerUrl": { "type": "string", "maxLength": 300 },
+        "swiggyPartnerId": { "type": "string", "maxLength": 60 },
+        "zomatoEnabled": { "type": "boolean" },
+        "zomatoPartnerUrl": { "type": "string", "maxLength": 300 },
+        "zomatoPartnerId": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gstPercent", "inventoryAutoDeduct", "codEnabled", "onlinePaymentEnabled", "businessName", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles containing role, status, and contact PII. Restricted to owner, Kitchen Manager, and Super Admin."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/CustomerAddress" },
+      "description": "Customer saved delivery addresses with GPS coordinates. Master-gated by parent userId."
+    },
+    "/kitchens/{kitchenId}": {
+      "schema": { "$ref": "#/entities/Kitchen" },
+      "description": "AKZ centralized kitchen branches. Public read for storefront delivery radius; admin-only write."
+    },
+    "/chefs/{chefId}": {
+      "schema": { "$ref": "#/entities/Chef" },
+      "description": "Public directory of active AKZ chefs with coordinates so customers can discover chefs available within 12km."
+    },
+    "/delivery_partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/DeliveryPartner" },
+      "description": "Registered delivery partner profiles shared with Chef Console and Admin Console."
+    },
+    "/menu_change_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/MenuChangeRequest" },
+      "description": "Chef-submitted picture, menu, rate, quantity, and timing change proposals awaiting Admin approval."
+    },
+    "/food_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/FoodCategory" },
+      "description": "Bilingual food categories. Public read; admin write."
+    },
+    "/food_items/{itemId}": {
+      "schema": { "$ref": "#/entities/FoodItem" },
+      "description": "Admin-approved bilingual menu catalog visible to customers. Strictly admin-only publish/edit."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with live delivery tracking and assigned chef/delivery partner snapshots."
+    },
+    "/ingredients/{ingredientId}": {
+      "schema": { "$ref": "#/entities/Ingredient" },
+      "description": "Kitchen inventory stock. Staff read; admin/manager deduction writes."
+    },
+    "/inventory_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/InventoryTransaction" },
+      "description": "Append-only inventory transaction ledger. Staff read/create; immutable once written."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Raw material vendors. Manager/Admin read and write."
+    },
+    "/purchase_orders/{poId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Supplier purchase orders. Manager/Admin read and write."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Kitchen operational expenses. Admin/Manager read and write."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Promotional discount codes. Public read for checkout validation; admin write."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer detailed dish & webpage ratings and reviews. Public read; verified customer create."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Daily staff attendance check-ins. Staff manage their own attendance; manager/admin read all."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Bilingual kitchen announcements. Staff read; manager/admin write."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user notifications. Restricted to recipient or admin."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support complaints. Restricted to owning customer or manager/admin."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only admin & staff audit log."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global tax, FSSAI, Swiggy/Zomato partnership, payment, and inventory policy configuration."
+    }
+  }
+}
